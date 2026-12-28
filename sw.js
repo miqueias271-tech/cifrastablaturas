@@ -1,6 +1,6 @@
 // Service worker do Cifras e Tablaturas: rede primeiro na navegação,
 // cache do esqueleto para abrir rápido e funcionar como aplicativo.
-const CACHE = "cifras-v11";
+const CACHE = "cifras-v12";
 const CORE = ["./", "index.html", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -1438,6 +1438,90 @@ $("wipeLibBtn").addEventListener("click",()=>{
   if(!confirm("Apagar todas as músicas salvas e a playlist deste aparelho?"))return;
   saveLib({songs:[],playlist:[]});renderLib();renderPlaylist();toast("Biblioteca apagada deste aparelho");
 });
+// ---- Exportar / importar biblioteca (levar entre endereços e aparelhos) ----
+// As correções manuais já vivem nos acordes salvos (segments) de cada música.
+function exportLibrary(){
+  const lib=loadLib();
+  if(!lib.songs.length){toast("Biblioteca vazia — salve uma música antes de exportar");return}
+  const data={app:"cifras-e-tablaturas",kind:"biblioteca",version:1,
+    exportedAt:new Date().toISOString(),songs:lib.songs,playlist:lib.playlist};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="cifras-biblioteca-"+new Date().toISOString().slice(0,10)+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Biblioteca exportada: "+lib.songs.length+" música(s), playlist com "+lib.playlist.length);
+}
+function sanitizeSong(raw){
+  if(!raw||typeof raw!=="object")return null;
+  const segs=(Array.isArray(raw.segments)?raw.segments:[]).slice(0,5000)
+    .filter(sg=>sg&&isFinite(sg.start)&&parseChord(sg.chord))
+    .map(sg=>({start:Math.max(0,+sg.start),chord:String(sg.chord)}))
+    .sort((a,b)=>a.start-b.start);
+  if(!segs.length)return null;
+  const str=(v,max)=>String(v==null?"":v).slice(0,max);
+  return {id:str(raw.id,80)||("s"+Date.now()+Math.random().toString(36).slice(2,8)),
+    title:str(raw.title,200)||"Sem título",artist:str(raw.artist,200),
+    videoId:/^[A-Za-z0-9_-]{6,20}$/.test(raw.videoId||"")?raw.videoId:"",
+    duration:isFinite(raw.duration)?Math.max(0,+raw.duration):0,
+    bpm:Math.min(240,Math.max(40,+raw.bpm||120)),
+    offset:Math.min(30,Math.max(-30,+raw.offset||0)),
+    meter:[2,3,4,6].includes(+raw.meter)?+raw.meter:4,
+    segments:segs,keyPc:isFinite(raw.keyPc)?((+raw.keyPc%12)+12)%12:null,
+    keyMinor:!!raw.keyMinor,capo:Math.min(9,Math.max(0,+raw.capo||0)),
+    transpose:Math.min(11,Math.max(-11,+raw.transpose||0)),
+    simplify:[0,1,2].includes(+raw.simplify)?+raw.simplify:0,
+    source:str(raw.source,200),favorite:!!raw.favorite,
+    savedAt:isFinite(raw.savedAt)?+raw.savedAt:Date.now()};
+}
+function songKey(s){
+  const norm=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+  return s.videoId?("v:"+s.videoId+"|"+norm(s.title)):("t:"+norm(s.title)+"|"+norm(s.artist));
+}
+function mergeLibrary(data){
+  if(!data||typeof data!=="object"||!Array.isArray(data.songs))return null;
+  const lib=loadLib();
+  const byId=new Map(lib.songs.map(s=>[s.id,s]));
+  const byKey=new Map(lib.songs.map(s=>[songKey(s),s]));
+  const idMap=new Map(); let added=0,skipped=0;
+  data.songs.slice(0,2000).forEach(raw=>{
+    const song=sanitizeSong(raw);
+    if(!song){skipped++;return}
+    const existing=byId.get(song.id)||byKey.get(songKey(song));
+    if(existing){
+      idMap.set(song.id,existing.id); skipped++;
+      if(song.favorite)existing.favorite=true;
+      return;
+    }
+    lib.songs.push(song); byId.set(song.id,song); byKey.set(songKey(song),song);
+    idMap.set(song.id,song.id); added++;
+  });
+  let playlistAdded=0;
+  (Array.isArray(data.playlist)?data.playlist:[]).slice(0,2000).forEach(id=>{
+    const mapped=idMap.get(String(id));
+    if(!mapped||lib.playlist.includes(mapped))return;
+    lib.playlist.push(mapped); playlistAdded++;
+    const s=byId.get(mapped); if(s)s.favorite=true;
+  });
+  if(!saveLib(lib))return null;
+  renderLib(); renderPlaylist();
+  return {added,skipped,playlistAdded,total:lib.songs.length};
+}
+$("exportLibBtn").addEventListener("click",exportLibrary);
+$("importLibBtn").addEventListener("click",()=>$("importLibFile").click());
+$("importLibFile").addEventListener("change",async ev=>{
+  const file=ev.currentTarget.files&&ev.currentTarget.files[0];
+  ev.currentTarget.value="";
+  if(!file)return;
+  if(file.size>10*1024*1024){toast("Arquivo grande demais para ser uma biblioteca");return}
+  let data=null;
+  try{data=JSON.parse(await file.text())}catch(e){}
+  const r=data?mergeLibrary(data):null;
+  if(!r){toast("Não reconheci esse arquivo como biblioteca do Cifras");return}
+  toast(r.added?("Importado: "+r.added+" música(s) nova(s)"+
+    (r.playlistAdded?", "+r.playlistAdded+" na playlist":"")+
+    (r.skipped?" ("+r.skipped+" já existia(m))":""))
+    :"Nada novo: as músicas do arquivo já estavam aqui");
+});
 let playlistQueue=[],playlistIdx=-1;
 function renderPlaylist(){
   const lib=loadLib();

@@ -311,6 +311,12 @@ header.top h1{font-size:1.1rem}
       <button id="exportBtn" type="button">Exportar cifra (.txt)</button>
     </div>
     <div id="libList"></div>
+    <div class="row" style="margin-top:.8rem">
+      <button id="exportLibBtn" class="primary" type="button">⬇ Exportar biblioteca (.json)</button>
+      <button id="importLibBtn" type="button">⬆ Importar biblioteca</button>
+      <input id="importLibFile" type="file" accept=".json,application/json" class="hidden" aria-label="Arquivo de biblioteca exportado">
+    </div>
+    <p class="muted small">Exporte para levar suas músicas e a playlist para outro endereço ou aparelho. Ao importar, nada é apagado: as músicas novas entram junto das que já existem, sem duplicar.</p>
     <div class="row" style="margin-top:.6rem"><button id="wipeLibBtn" type="button">Apagar biblioteca e playlist deste aparelho</button></div>
   </div>
 </section>
