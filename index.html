@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cifras e Tablaturas</title>
+<meta name="description" content="Cole um link, busque a música, envie um áudio ou ouça pelo microfone: cifra da harmonia principal rolando em tempos para tocar junto.">
+<meta name="theme-color" id="themeColor" content="#14110d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--bg:#14110d;--panel:#1f1a14;--panel2:#292119;--ink:#f5ecdd;--muted:#c9b99b;--line:#7a5f3d;--accent:#2dd4bf;--accent2:#f59e0b;--bad:#f87171;--chip:#2b2115;--grid:#241c13;--now:#134e4a;--on-accent:#06231f}
+[data-theme=light]{color-scheme:light;--bg:#f3efe4;--panel:#fffdf6;--panel2:#f7efdc;--ink:#2a2118;--muted:#6f5f49;--line:#a98a5c;--accent:#0f766e;--accent2:#9a3412;--bad:#b91c1c;--chip:#f1e6cf;--grid:#fbf6ea;--now:#ccfbf1;--on-accent:#fff}
+*{box-sizing:border-box}html,body{margin:0;padding:0;overflow-x:clip;line-height:1.5}h1,h2,h3{line-height:1.15;text-wrap:balance}p{text-wrap:pretty}::selection{background:var(--accent);color:var(--on-accent)}::placeholder{color:var(--muted);opacity:.9}background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:.55rem .9rem;min-height:44px;transition:border-color .15s ease,background-color .15s ease}button:active{transform:translateY(1px)}button:disabled{opacity:.55;cursor:wait}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:transparent}
+button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;min-height:44px}
+a{color:var(--accent2)}
+.wrap{max-width:1280px;margin:0 auto;padding:.6rem max(.8rem,env(safe-area-inset-right)) 2rem max(.8rem,env(safe-area-inset-left))}
+header.top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;text-align:center;padding:.4rem 0}
+header.top h1{font-size:1.35rem;margin:0 .6rem}
+.topbtns{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center}
+.tabs{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;margin:.5rem 0}
+.menupanel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:.7rem;margin:.4rem auto;max-width:760px}
+.menupanel .tabs{margin:.2rem 0}
+.essentials{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center}
+.essentials select{min-height:44px}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.9rem;margin:.7rem 0}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 220px;min-width:0}
+.muted{color:var(--muted);font-size:.92rem}
+.small{font-size:.85rem}
+.hidden{display:none!important}
+.chips{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;align-items:center;margin:.45rem 0}
+.chip{border-radius:999px;padding:.4rem .85rem;min-height:40px}
+.chip.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.stage{display:grid;gap:.7rem}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 300px}.stage .side{order:2}}
+/* Palco com altura reservada: trocar de acorde muda só dentro da caixa,
+   nunca empurra a grade de compassos para baixo. */
+.nowbox{border:3px solid var(--accent);border-radius:20px;padding:.8rem 1rem;background:var(--panel);display:grid;grid-template-columns:minmax(9rem,auto) minmax(0,1fr) 132px;gap:1rem;align-items:center;height:196px;overflow:hidden}
+.nowbox>div{min-width:0}
+.nowlabel{font-size:.9rem;color:var(--muted)}
+#nowChord{font-size:clamp(4.2rem,16vw,8.5rem);line-height:1;font-weight:800;color:var(--accent);white-space:nowrap;min-height:1em}
+#nowChord.long{font-size:clamp(3rem,11vw,5.6rem)}
+#nextChord{font-size:clamp(1.8rem,6vw,3rem);font-weight:700;white-space:nowrap;min-height:1.2em}
+#nowNotes,#changeIn,#barInfo{min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#miniDiagram{width:132px;height:150px;flex:none;justify-self:end}
+#miniDiagram svg{display:block;width:132px;height:150px}
+.countdots{display:flex;gap:.35rem;margin-top:.3rem;min-height:14px}
+.countdots span{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.countdots span.on{background:var(--accent)}
+.gridwrap{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--grid);height:clamp(150px,26vh,230px)}
+#grid{position:absolute;top:0;left:0;height:100%;display:flex;will-change:transform}
+.beat{cursor:pointer;flex:0 0 auto;border-right:1px dashed var(--line);height:100%;padding:.7rem .3rem;font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:800;white-space:nowrap;overflow:hidden}
+.beat.bar{border-left:4px solid var(--muted)}
+.beat.cur{background:var(--now)}
+.beat:focus-visible{outline:3px solid var(--accent2);outline-offset:-3px}
+.marker{position:absolute;top:0;bottom:0;width:4px;background:var(--accent);z-index:2;pointer-events:none}
+.marker:before{content:"";position:absolute;top:0;left:-9px;border:11px solid transparent;border-top:16px solid var(--accent)}
+.video{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;position:relative;max-width:420px;width:100%}
+.video img,.video iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
+.playbig{position:absolute;inset:0;display:flex;flex-direction:column;gap:.4rem;align-items:center;justify-content:center;background:rgba(0,0,0,.48);text-shadow:0 1px 3px rgba(0,0,0,.7);color:#fff;border:0;border-radius:0;font-size:1.1rem;font-weight:700}
+.playbig .circ{width:74px;height:74px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--on-accent)}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.progress{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);width:100%;transform:scaleX(0);transform-origin:left}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.5rem;text-align:left}
+pre.tab{overflow-x:auto;background:var(--panel2);padding:.8rem;border-radius:12px;font-size:.95rem;line-height:1.5}
+.diagram{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;min-height:212px}
+.diagram svg{flex:none}
+#instBox{min-height:350px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;background:var(--panel2);border:1px solid var(--accent);padding:.7rem 1rem;border-radius:12px;z-index:50;max-width:92vw}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:min(92vw,460px)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.libitem{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:.55rem 0}
+.vresults{display:grid;gap:.45rem;margin:.55rem 0}
+.vresult{display:flex;gap:.65rem;align-items:center;text-align:left;width:100%;padding:.45rem .55rem}
+.vresult img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.vresult .vt{font-weight:650;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vresult .vm{color:var(--muted);font-size:.85rem;margin-top:.15rem}
+.heart{font-size:1.25rem;padding:.3rem .6rem}
+.heart.on{color:#fb7185;background:var(--panel2)}
+details{margin:.4rem 0}summary{cursor:pointer;min-height:40px;display:flex;align-items:center}summary:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+a.small{display:inline-flex;align-items:center;min-height:40px;padding:0 .45rem}
+#trDown,#trUp,#capoDown,#capoUp{min-width:44px;padding:.55rem 0}
+#clock,#trVal,#capoVal,#changeIn,#barInfo,.beat{font-variant-numeric:tabular-nums}
+#refChips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:.25rem}
+#refChips .chip,#refChips a{flex:none;white-space:nowrap}
+@media(max-width:640px){
+header.top h1{font-size:1.1rem}
+.tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+.tabs button{flex:none}
+#status{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.video{max-width:260px;margin:0 auto}
+.nowbox{grid-template-columns:minmax(0,1fr) 132px;grid-template-areas:"now diagram" "next diagram";height:244px;gap:.15rem .8rem;padding:.7rem .8rem}
+.nowbox>div:nth-child(1){grid-area:now}
+.nowbox>div:nth-child(2){grid-area:next}
+#miniDiagram{grid-area:diagram;align-self:center}
+#nowChord{font-size:3.9rem}
+#nowChord.long{font-size:2.9rem}
+#nextChord{font-size:1.7rem}
+}
+:fullscreen .wrap{max-width:none}
+
+/* Menu lateral esquerdo: fixo no PC (recolhível), gaveta no celular */
+.shell{display:flex;align-items:stretch;min-height:100dvh}
+.sidebar{flex:0 0 228px;width:228px;background:var(--panel);border-right:1px solid var(--line);padding:.8rem .6rem;display:flex;flex-direction:column;gap:.7rem;position:sticky;top:0;height:100dvh;overflow-y:auto;z-index:40}
+.sidebar .brand{font-size:1.15rem;font-weight:800;line-height:1.2;padding:.1rem .4rem}
+.sidebar nav{display:flex;flex-direction:column;gap:.3rem}
+.sidebar nav button{text-align:left;border-color:transparent;background:transparent;font-weight:600}
+.sidebar nav button[aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+.sidebar .sidebox{border:1px solid var(--line);border-radius:12px;padding:.55rem;background:var(--panel2)}
+.sidebar .sidebox h3{margin:.1rem 0 .45rem;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.motorseg{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.motorseg button{padding:.5rem .3rem;font-weight:700}
+.motorseg button.on,.motorseg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.sidebar .sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:.35rem}
+.maincol{flex:1 1 auto;min-width:0}
+.shell.collapsed .sidebar{flex-basis:64px;width:64px}
+.shell.collapsed .sidebar .brand,.shell.collapsed .sidebar nav button span,.shell.collapsed .sidebar .sidebox,.shell.collapsed .sidebar .sidefoot button span{display:none}
+.shell.collapsed .sidebar nav button{text-align:center}
+#backdrop{display:none}
+@media(max-width:860px){
+.sidebar{position:fixed;left:0;top:0;transform:translateX(-105%);transition:transform .2s ease;width:min(82vw,300px);flex-basis:auto;box-shadow:0 0 40px rgba(0,0,0,.5)}
+.shell.open .sidebar{transform:none}
+.shell.collapsed .sidebar{width:min(82vw,300px)}
+.shell.collapsed .sidebar .brand,.shell.collapsed .sidebar nav button span,.shell.collapsed .sidebar .sidebox,.shell.collapsed .sidebar .sidefoot button span{display:revert}
+#backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:39;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.shell.open #backdrop{opacity:1;pointer-events:auto}
+#collapseBtn{display:none}
+}
+@media(min-width:861px){#menuBtn{display:none}}
+.motorrow{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:.55rem}
+.motorrow .motorseg{min-width:260px;flex:0 1 340px}
+
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+<aside class="sidebar" id="sidebar" aria-label="Menu principal">
+  <div class="brand">Cifras e<br>Tablaturas</div>
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button role="tab" aria-selected="true" data-tab="palco" aria-controls="tab-palco">🎸 <span>Palco</span></button>
+    <button role="tab" aria-selected="false" data-tab="nova" aria-controls="tab-nova">＋ <span>Nova música</span></button>
+    <button role="tab" aria-selected="false" data-tab="instrumentos" aria-controls="tab-instrumentos">🎹 <span>Instrumentos</span></button>
+    <button role="tab" aria-selected="false" data-tab="biblioteca" aria-controls="tab-biblioteca">📚 <span>Biblioteca</span></button>
+    <button role="tab" aria-selected="false" data-tab="playlist" aria-controls="tab-playlist">♥ <span>Playlist</span></button>
+    <button role="tab" aria-selected="false" data-tab="ajustes" aria-controls="tab-ajustes">⚙ <span>Ajustes</span></button>
+    <button role="tab" aria-selected="false" data-tab="ajuda" aria-controls="tab-ajuda">? <span>Ajuda</span></button>
+  </nav>
+  <div class="sidebox">
+    <h3>Motor de reconhecimento</h3>
+    <div class="motorseg" role="group" aria-label="Motor de reconhecimento">
+      <button type="button" class="motorBtn" data-motor="classico" aria-pressed="true">Clássico</button>
+      <button type="button" class="motorBtn" data-motor="crema" aria-pressed="false">Neural CREMA</button>
+    </div>
+    <p class="muted small" id="motorSideInfo" style="margin:.45rem 0 0">Vale para arquivo, microfone e guia.</p>
+  </div>
+  <div class="sidefoot">
+    <button id="themeBtn" type="button">◐ <span>Tema: Escuro</span></button>
+    <button id="fsBtn" type="button">⛶ <span>Tela cheia</span></button>
+    <button id="collapseBtn" type="button" aria-expanded="true">⇤ <span>Recolher menu</span></button>
+  </div>
+</aside>
+<div id="backdrop" aria-hidden="true"></div>
+<div class="maincol">
+<div class="wrap" id="app">
+<header class="top">
+  <button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <h1 class="hidden">Cifras e Tablaturas</h1>
+  <div class="essentials" role="group" aria-label="Essenciais para tocar">
+    <span>Tom <button id="trDown" type="button" aria-label="Transpor para baixo">−</button> <b id="trVal">0</b> <button id="trUp" type="button" aria-label="Transpor para cima">+</button></span>
+    <span>Capo <button id="capoDown" type="button" aria-label="Diminuir capotraste">−</button> <b id="capoVal">—</b> <button id="capoUp" type="button" aria-label="Aumentar capotraste">+</button></span>
+    <label>Simplificar
+      <select id="simplifyQuick" aria-label="Simplificar acordes">
+        <option value="0">Não</option>
+        <option value="1">Tirar extensões</option>
+        <option value="2">Só maior/menor</option>
+      </select>
+    </label>
+    <button id="favBtn" class="heart" type="button" aria-label="Curtir música atual">♡</button>
+  </div>
+</header>
+
+
+<section id="tab-palco" role="tabpanel">
+  <div class="card">
+    <div class="row">
+      <input id="ytUrl" class="grow" type="url" inputmode="url" placeholder="Cole o link do YouTube aqui" aria-label="Link do YouTube">
+      <button id="ytGo" class="primary" type="button">Ver vídeo e cifrar</button>
+      <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" class="hidden" aria-label="Enviar música do aparelho">
+      <button id="fileBtn" type="button">Enviar música do aparelho</button>
+    </div>
+    <div class="row" style="margin-top:.55rem">
+      <input id="songSearch" class="grow" type="search" enterkeyhint="search" placeholder="Ou busque: nome da música e artista" aria-label="Buscar música no YouTube">
+      <button id="songSearchBtn" type="button">Buscar música</button>
+    </div>
+    <div class="motorrow">
+      <span class="muted small"><b>Motor:</b></span>
+      <div class="motorseg" role="group" aria-label="Motor de reconhecimento">
+        <button type="button" class="motorBtn" data-motor="classico" aria-pressed="true">Clássico</button>
+        <button type="button" class="motorBtn" data-motor="crema" aria-pressed="false">Neural CREMA</button>
+      </div>
+      <span class="muted small" id="motorStageInfo">para arquivo, microfone e guia</span>
+    </div>
+    <div id="videoResults" class="vresults" aria-live="polite"></div>
+    <div id="refChips" class="chips" aria-live="polite"></div>
+    <p id="status" class="muted" aria-live="polite">Cole um link, busque a música, envie um áudio ou toque no exemplo.</p>
+    <div id="analysisBox" class="hidden">
+      <div class="progress"><i id="analysisBar"></i></div>
+      <p id="analysisText" class="muted small"></p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div>
+      <div class="nowbox" aria-live="off">
+        <div>
+          <div class="nowlabel">Agora</div>
+          <div id="nowChord">—</div>
+          <div id="nowNotes" class="muted"></div>
+        </div>
+        <div class="grow">
+          <div class="muted">depois</div>
+          <div id="nextChord">—</div>
+          <div id="changeIn" class="muted"></div>
+          <div id="countDots" class="countdots"></div>
+          <div id="barInfo" class="muted small"></div>
+        </div>
+        <div id="miniDiagram"></div>
+      </div>
+      <div class="gridwrap" id="gridWrap" role="group" aria-label="Grade de tempos">
+        <div class="marker" id="marker"></div>
+        <div id="grid"></div>
+      </div>
+      <div class="controls" style="margin-top:.6rem">
+        <button id="playBtn" class="primary" type="button">▶ Tocar</button>
+        <button id="restartBtn" type="button">↺ Do início</button>
+        <span id="clock" class="muted">0:00 / 0:00</span>
+        <label class="small">A cifra segue
+          <select id="followSel">
+            <option value="auto">Automático</option>
+            <option value="video">Vídeo do YouTube</option>
+            <option value="audio">Áudio enviado</option>
+            <option value="timer">Relógio interno</option>
+          </select>
+        </label>
+      </div>
+      <p id="songInfo" class="muted"></p>
+    </div>
+    <div class="side">
+      <div class="video" id="videoBox">
+        <div class="playbig" id="videoEmpty"><span class="circ">▶</span><span>Cole um link do YouTube</span></div>
+      </div>
+      <p class="small"><span id="videoTitle"></span> <a id="openYt" href="#" target="_blank" rel="noopener" class="hidden">Abrir no YouTube</a></p>
+      <div class="card">
+        <div class="controls">
+          <button id="micBtn" type="button">Ouvir pelo microfone</button>
+          <button id="tabBtn" type="button">Ouvir e cifrar (guia, PC)</button>
+          <button id="exampleBtn" type="button">Testar exemplo</button>
+        </div>
+        <p id="captureInfo" class="muted small"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-nova" role="tabpanel" class="hidden">
+  <div class="card">
+    <h2>Nova música</h2>
+    <p class="muted">Caminhos: buscar a música ou colar o link do YouTube no Palco (busca a cifra de referência sozinho), enviar o arquivo de áudio (detecta a harmonia principal aqui no aparelho) ou ouvir pelo microfone/guia.</p>
+    <div class="row">
+      <input id="searchTitle" class="grow" placeholder="Nome da música — artista (para buscar cifra)" aria-label="Nome da música e artista">
+      <button id="searchBtn" type="button">Buscar cifra na internet</button>
+    </div>
+    <div id="searchResults"></div>
+    <h3>Colar cifra pronta</h3>
+    <textarea id="pasteChords" rows="4" style="width:100%" aria-label="Colar cifra pronta" placeholder="Ex.: G C Am C G — ou cole o texto da cifra (só os acordes são usados)"></textarea>
+    <div class="row" style="margin-top:.5rem">
+      <button id="pasteGo" type="button">Usar esta cifra</button>
+      <span class="muted small">Se um site bloquear a leitura automática, abra a página, copie os acordes e cole aqui.</span>
+    </div>
+  </div>
+</section>
+
+<section id="tab-instrumentos" role="tabpanel" class="hidden">
+  <div class="card">
+    <div class="chips" role="group" aria-label="Instrumento">
+      <button class="chip inst on" data-inst="violao" aria-pressed="true">Violão/Guitarra</button>
+      <button class="chip inst" data-inst="teclado" aria-pressed="false">Teclado</button>
+      <button class="chip inst" data-inst="baixo" aria-pressed="false">Baixo</button>
+      <button class="chip inst" data-inst="bateria" aria-pressed="false">Bateria</button>
+    </div>
+    <div id="instBox"></div>
+    <p class="muted small">Tablaturas e padrões são gerados a partir do acorde (não é transcrição nota por nota da gravação).</p>
+  </div>
+</section>
+
+<section id="tab-biblioteca" role="tabpanel" class="hidden">
+  <div class="card">
+    <h2>Biblioteca <span class="muted small">(salva neste aparelho)</span></h2>
+    <div class="row">
+      <input id="libSearch" class="grow" placeholder="Buscar na biblioteca" aria-label="Buscar na biblioteca">
+      <button id="saveBtn" class="primary" type="button">Salvar música atual</button>
+      <button id="exportBtn" type="button">Exportar cifra (.txt)</button>
+    </div>
+    <div id="libList"></div>
+    <div class="row" style="margin-top:.6rem"><button id="wipeLibBtn" type="button">Apagar biblioteca e playlist deste aparelho</button></div>
+  </div>
+</section>
+
+<section id="tab-playlist" role="tabpanel" class="hidden">
+  <div class="card">
+    <h2>Playlist ♥</h2>
+    <div class="row">
+      <button id="playAllBtn" class="primary" type="button">▶ Tocar tudo</button>
+      <span id="playlistInfo" class="muted"></span>
+    </div>
+    <div id="playlistList"></div>
+  </div>
+</section>
+
+<section id="tab-ajustes" role="tabpanel" class="hidden">
+  <div class="card">
+    <h2>Ajustes</h2>
+    <div class="row">
+      <label>Harmonia principal
+        <select id="levelSel">
+          <option value="base">Só a base</option>
+          <option value="equilibrado">Equilibrado</option>
+          <option value="detalhado">Detalhado</option>
+        </select>
+      </label>
+      <label>Simplificar
+        <select id="simplifySel">
+          <option value="0">Sem simplificar</option>
+          <option value="1">Tirar extensões (9, 11, 13)</option>
+          <option value="2">Só maior/menor</option>
+        </select>
+      </label>
+      <label>Tom da música
+        <select id="keySel"><option value="">Automático</option></select>
+      </label>
+      <label>Motor de reconhecimento
+        <select id="motorSel">
+          <option value="classico">Clássico (harmonia principal)</option>
+          <option value="crema">Neural — CREMA (baixa ~13 MB uma vez)</option>
+        </select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:.6rem">
+      <label>BPM <input id="bpmInput" type="number" min="40" max="240" step="1" style="width:6rem"></label>
+      <button id="bpmDown" type="button">BPM −1</button><button id="bpmUp" type="button">BPM +1</button>
+      <label>Primeiro tempo (s) <input id="offsetInput" type="number" step="0.1" style="width:7rem"></label>
+      <button id="offDown" type="button">−0,1s</button><button id="offUp" type="button">+0,1s</button>
+      <label>Compasso
+        <select id="meterSel"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option></select>
+      </label>
+      <label>Largura do tempo <input id="beatWidth" type="range" min="56" max="150" value="92"></label>
+    </div>
+    <p id="motorInfo" class="muted small"></p>
+    <p id="capoInfo" class="muted"></p>
+    <p class="muted small">Transpor muda o som. Capotraste muda só a forma da mão: a grade mostra as formas (shapes) e ao lado o som real. Teclado e baixo seguem no som real.</p>
+  </div>
+</section>
+
+<section id="tab-ajuda" role="tabpanel" class="hidden">
+  <div class="card">
+    <h2>Ajuda</h2>
+    <p><b>Buscar música / link do YouTube:</b> digite o nome no Palco e toque num resultado, ou cole o link — os dois caminhos carregam o mesmo vídeo e a mesma cifra. O YouTube não entrega o som do vídeo para outro site ouvir. Ao colar o link, o site lê o nome do vídeo e busca a cifra de referência (Cifra Club, Bananas Cifras e afins), lendo só acordes, tom e capotraste — nunca a letra — e distribui pela duração do vídeo.</p>
+    <p><b>Arquivo de áudio, microfone e guia:</b> a detecção roda aqui no seu aparelho e foca a harmonia principal: baixo mandando na fundamental, desconto de harmônicos estilo NNLS/Chordino, agudo de voz/melodia pesando menos, decisão por tempo com contexto nos dois sentidos, tom por trecho (acompanha modulação) e troca preferindo o tempo 1. Ao enviar um arquivo, o site também busca a cifra de referência pelo nome, compara com a detecção e alinha a referência aos tempos do áudio quando ela concorda — o chip “Detecção pura” volta ao detectado. Em banda cheia ou gravação ao vivo pode errar — toque num acorde da grade para corrigir.</p>
+    <p><b>Capotraste:</b> pelo som sozinho não dá para provar o capo original; o site sugere a posição que deixa as formas fáceis para o tom (ex.: Eb → capo 3, formas de C). Se a cifra de referência informar o capo, ele é aplicado.</p>
+    <p class="muted">Créditos e limites: o desenho segue ideias de BTC (reconhecimento de acordes), NNLS Chroma/Chordino, Beat This!/madmom (tempos), Basic Pitch e Demucs (transcrição/separação, fases futuras). O modelo BTC em si ainda não entrou: os pesos publicados têm licença restrita a uso não comercial, e não baixamos código nem pesos de terceiros sem revisão de licença — a arquitetura já está pronta para plugar um reconhecedor neural no navegador: o CREMA (McFee &amp; Bello, ISMIR 2017; modelo pequeno, licença BSD 2-Clause/ISC) entrou como motor neural opcional, de escolha fácil no menu lateral e no Palco: os pesos oficiais foram convertidos por nós para ONNX, baixam uma vez (~13 MB com o runtime ONNX Runtime Web, MIT) só com o seu aceite, ficam guardados no aparelho e a análise roda aqui mesmo; Beat This! (MIT) é o candidato para tempo/compasso, e Basic Pitch (Apache-2.0) para notas/tablatura. Demucs separaria a voz, mas pesa 90 MB ou mais e a licença dos pesos é disputada. Nem o melhor modelo aberto acerta tudo — por isso a referência da internet faz parte do motor. Não baixamos áudio do YouTube (yt-dlp não é usado) nem contornamos bloqueios. Biblioteca e playlist ficam salvas neste aparelho.</p>
+    <p><b>Privacidade:</b> sem conta e sem cookie próprio. O áudio enviado, o microfone e a guia são analisados só aqui no aparelho e nunca são enviados. Ao buscar, o nome da música vai ao YouTube/buscador e aos sites de cifra para achar a referência; o vídeo toca pelo player do YouTube (modo sem cookies até dar play). A biblioteca fica no armazenamento local deste aparelho e pode ser apagada em Biblioteca.</p>
+  </div>
+</section>
+</div>
+</div>
+</div>
+
+<dialog id="fixDialog">
+  <form method="dialog">
+    <h3>Corrigir acorde</h3>
+    <p class="muted small" id="fixInfo"></p>
+    <input id="fixInput" placeholder="Ex.: G, Am, C9, F#m7" style="width:100%" aria-label="Acorde correto">
+    <div class="row" style="margin-top:.7rem;justify-content:flex-end">
+      <button value="cancel" type="submit" formnovalidate>Cancelar</button>
+      <button id="fixApply" class="primary" value="ok" type="submit">Aplicar</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" class="toast hidden" role="status"></div>
+<audio id="audioEl" class="hidden"></audio>
+<script src="app.js" defer></script>
+</body>
+</html>
